@@ -5,6 +5,7 @@ import '../providers/venta_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/tarjeta_resumen.dart';
 import 'productos_page.dart';
+import 'venta_form_page.dart';
 
 class InicioPage extends StatelessWidget {
   const InicioPage({super.key});
@@ -15,14 +16,27 @@ class InicioPage extends StatelessWidget {
     );
   }
 
+  Future<void> _refrescarTodo(BuildContext context) async {
+    await context.read<ProductoProvider>().cargarProductos();
+    if (!context.mounted) return;
+    await context.read<VentaProvider>().cargarDatos();
+  }
+
+  Future<void> _irARegistrarVenta(BuildContext context) async {
+    final registrada = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const VentaFormPage()),
+    );
+    if (registrada == true && context.mounted) {
+      await _refrescarTodo(context);
+    }
+  }
+
   Future<void> _irAProductos(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const ProductosPage()),
     );
     if (!context.mounted) return;
-    await context.read<ProductoProvider>().cargarProductos();
-    if (!context.mounted) return;
-    await context.read<VentaProvider>().cargarDatos();
+    await _refrescarTodo(context);
   }
 
   @override
@@ -98,7 +112,7 @@ class InicioPage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: () => _mostrarProximoHito(context, 'Registrar venta'),
+              onPressed: () => _irARegistrarVenta(context),
               icon: const Icon(Icons.point_of_sale),
               label: const Text('Registrar nueva venta'),
             ),
