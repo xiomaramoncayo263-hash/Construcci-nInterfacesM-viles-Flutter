@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/producto_provider.dart';
 import 'providers/venta_provider.dart';
+import 'screens/inicio_page.dart';
 import 'utils/app_theme.dart';
 
 void main() {
@@ -27,11 +28,7 @@ class VentasUnidadApp extends StatelessWidget {
         title: 'Ventas Unidad Productiva - Lácteos',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: const Scaffold(
-          body: Center(
-            child: Text('Configuración de Providers y Tema lista (Hito 3)'),
-          ),
-        ),
+        home: const InicioPage(),
       ),
     );
   }
