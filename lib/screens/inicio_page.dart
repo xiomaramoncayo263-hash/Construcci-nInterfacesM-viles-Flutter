@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../providers/producto_provider.dart';
 import '../providers/venta_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/tarjeta_resumen.dart';
+import 'productos_page.dart';
 
 class InicioPage extends StatelessWidget {
   const InicioPage({super.key});
@@ -11,6 +13,16 @@ class InicioPage extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Módulo "$modulo" disponible en el siguiente hito.')),
     );
+  }
+
+  Future<void> _irAProductos(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const ProductosPage()),
+    );
+    if (!context.mounted) return;
+    await context.read<ProductoProvider>().cargarProductos();
+    if (!context.mounted) return;
+    await context.read<VentaProvider>().cargarDatos();
   }
 
   @override
@@ -95,7 +107,7 @@ class InicioPage extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              onPressed: () => _mostrarProximoHito(context, 'Productos'),
+              onPressed: () => _irAProductos(context),
               icon: const Icon(Icons.storefront_outlined),
               label: const Text('Gestionar productos'),
             ),
