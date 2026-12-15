@@ -6,15 +6,10 @@ import '../utils/formatters.dart';
 import '../widgets/tarjeta_resumen.dart';
 import 'productos_page.dart';
 import 'venta_form_page.dart';
+import 'ventas_page.dart';
 
 class InicioPage extends StatelessWidget {
   const InicioPage({super.key});
-
-  void _mostrarProximoHito(BuildContext context, String modulo) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Módulo "$modulo" disponible en el siguiente hito.')),
-    );
-  }
 
   Future<void> _refrescarTodo(BuildContext context) async {
     await context.read<ProductoProvider>().cargarProductos();
@@ -34,6 +29,14 @@ class InicioPage extends StatelessWidget {
   Future<void> _irAProductos(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const ProductosPage()),
+    );
+    if (!context.mounted) return;
+    await _refrescarTodo(context);
+  }
+
+  Future<void> _irAHistorialVentas(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const VentasPage()),
     );
     if (!context.mounted) return;
     await _refrescarTodo(context);
@@ -130,7 +133,7 @@ class InicioPage extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              onPressed: () => _mostrarProximoHito(context, 'Historial de ventas'),
+              onPressed: () => _irAHistorialVentas(context),
               icon: const Icon(Icons.history),
               label: const Text('Ver historial de ventas'),
             ),
