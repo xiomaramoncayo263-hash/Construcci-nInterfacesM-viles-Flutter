@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/producto_provider.dart';
 import '../providers/venta_provider.dart';
 import '../utils/formatters.dart';
@@ -15,9 +16,8 @@ class VentasPage extends StatelessWidget {
   }
 
   Future<void> _abrirNuevaVenta(BuildContext context) async {
-    final registrada = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const VentaFormPage()),
-    );
+    final registrada = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const VentaFormPage()));
     if (registrada == true && context.mounted) {
       await _refrescarTodo(context);
     }
@@ -57,9 +57,7 @@ class VentasPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
                 children: [
                   Card(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primaryContainer
+                    color: Theme.of(context).colorScheme.primaryContainer
                         .withValues(alpha: 0.45),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -71,26 +69,20 @@ class VentasPage extends StatelessWidget {
                             children: [
                               Text(
                                 'Total acumulado de ventas',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
+                                style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 '${ventas.length} ${ventas.length == 1 ? 'venta registrada' : 'ventas registradas'}',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: Colors.grey[700]),
                               ),
                             ],
                           ),
                           Text(
                             AppFormatters.formatearMoneda(totalGeneral),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
+                            style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: Theme.of(context).colorScheme.primary,
@@ -168,13 +160,12 @@ class VentasPage extends StatelessWidget {
                             ),
                             trailing: Text(
                               AppFormatters.formatearMoneda(venta.total),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                   ),
                             ),
                           ),

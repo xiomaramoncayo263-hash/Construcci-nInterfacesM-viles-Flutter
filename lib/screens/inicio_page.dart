@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/producto_provider.dart';
 import '../providers/venta_provider.dart';
 import '../utils/formatters.dart';
@@ -18,26 +19,23 @@ class InicioPage extends StatelessWidget {
   }
 
   Future<void> _irARegistrarVenta(BuildContext context) async {
-    final registrada = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const VentaFormPage()),
-    );
+    final registrada = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const VentaFormPage()));
     if (registrada == true && context.mounted) {
       await _refrescarTodo(context);
     }
   }
 
   Future<void> _irAProductos(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const ProductosPage()),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const ProductosPage()));
     if (!context.mounted) return;
     await _refrescarTodo(context);
   }
 
   Future<void> _irAHistorialVentas(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const VentasPage()),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const VentasPage()));
     if (!context.mounted) return;
     await _refrescarTodo(context);
   }
@@ -65,9 +63,8 @@ class InicioPage extends StatelessWidget {
           children: [
             Text(
               'Resumen operativo',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             GridView.count(
@@ -109,9 +106,8 @@ class InicioPage extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               'Accesos rápidos',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             FilledButton.icon(

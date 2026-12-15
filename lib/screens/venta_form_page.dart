@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../models/producto.dart';
 import '../models/venta.dart';
 import '../providers/producto_provider.dart';
@@ -111,9 +112,8 @@ class _VentaFormPageState extends State<VentaFormPage> {
         .where((p) => p.stock > 0)
         .toList();
 
-    final seleccionadoActual = disponibles.any(
-      (p) => p.id == _productoSeleccionado?.id,
-    )
+    final seleccionadoActual =
+        disponibles.any((p) => p.id == _productoSeleccionado?.id)
         ? disponibles.firstWhere((p) => p.id == _productoSeleccionado?.id)
         : (disponibles.isNotEmpty ? disponibles.first : null);
 
@@ -122,189 +122,175 @@ class _VentaFormPageState extends State<VentaFormPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Registrar venta - Lácteos'),
-      ),
+      appBar: AppBar(title: const Text('Registrar venta - Lácteos')),
       body: productoProvider.cargando
           ? const Center(child: CircularProgressIndicator())
           : disponibles.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.production_quantity_limits,
-                          size: 54,
-                          color: Colors.grey[500],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'No hay productos con stock disponible para vender.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                      ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.production_quantity_limits,
+                      size: 54,
+                      color: Colors.grey[500],
                     ),
-                  ),
-                )
-              : Form(
-                  key: _formKey,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      DropdownButtonFormField<Producto>(
-                        initialValue: _productoSeleccionado,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Producto disponible *',
-                          prefixIcon: Icon(Icons.local_drink_outlined),
-                        ),
-                        items: disponibles
-                            .map(
-                              (prod) => DropdownMenuItem<Producto>(
-                                value: prod,
-                                child: Text(
-                                  '${prod.nombre} (${AppFormatters.formatearMoneda(prod.precio)} · Stock: ${prod.stock} ${prod.unidad})',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          setState(() => _productoSeleccionado = value);
-                        },
-                        validator: (value) {
-                          if (value == null) {
-                            return 'Selecciona un producto.';
-                          }
-                          return null;
-                        },
-                      ),
-                      if (_productoSeleccionado != null) ...[
-                        const SizedBox(height: 12),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Precio unitario: ${AppFormatters.formatearMoneda(_productoSeleccionado!.precio)}',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
-                                Text(
-                                  'Disponible: ${_productoSeleccionado!.stock} ${_productoSeleccionado!.unidad}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary,
-                                      ),
-                                ),
-                              ],
+                    const SizedBox(height: 12),
+                    Text(
+                      'No hay productos con stock disponible para vender.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  DropdownButtonFormField<Producto>(
+                    initialValue: _productoSeleccionado,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Producto disponible *',
+                      prefixIcon: Icon(Icons.local_drink_outlined),
+                    ),
+                    items: disponibles
+                        .map(
+                          (prod) => DropdownMenuItem<Producto>(
+                            value: prod,
+                            child: Text(
+                              '${prod.nombre} (${AppFormatters.formatearMoneda(prod.precio)} · Stock: ${prod.stock} ${prod.unidad})',
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                        ),
-                      ],
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _cantidadCtrl,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          labelText: 'Cantidad a vender *',
-                          hintText: 'Ej. 2',
-                          suffixText: _productoSeleccionado?.unidad ?? 'unidad',
-                          prefixIcon: const Icon(Icons.numbers),
-                        ),
-                        onChanged: (_) => setState(() {}),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Ingresa la cantidad.';
-                          }
-                          final cant = int.tryParse(value.trim());
-                          if (cant == null || cant <= 0) {
-                            return 'La cantidad debe ser mayor a 0.';
-                          }
-                          final stockDisp = _productoSeleccionado?.stock ?? 0;
-                          if (cant > stockDisp) {
-                            return 'Stock insuficiente (máximo $stockDisp).';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _clienteCtrl,
-                        textInputAction: TextInputAction.done,
-                        decoration: const InputDecoration(
-                          labelText: 'Cliente (opcional)',
-                          hintText: 'Ej. Aprendiz / Instructor / Público',
-                          prefixIcon: Icon(Icons.person_outline),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Card(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primaryContainer
-                            .withValues(alpha: 0.45),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Total a cobrar',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              Text(
-                                AppFormatters.formatearMoneda(_totalCalculado),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      FilledButton.icon(
-                        onPressed: _guardando ? null : _registrarVenta,
-                        icon: _guardando
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(Icons.check_circle_outline),
-                        label: Text(
-                          _guardando ? 'Registrando...' : 'Confirmar venta',
-                        ),
-                      ),
-                    ],
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() => _productoSeleccionado = value);
+                    },
+                    validator: (value) {
+                      if (value == null) {
+                        return 'Selecciona un producto.';
+                      }
+                      return null;
+                    },
                   ),
-                ),
+                  if (_productoSeleccionado != null) ...[
+                    const SizedBox(height: 12),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Precio unitario: ${AppFormatters.formatearMoneda(_productoSeleccionado!.precio)}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            Text(
+                              'Disponible: ${_productoSeleccionado!.stock} ${_productoSeleccionado!.unidad}',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _cantidadCtrl,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      labelText: 'Cantidad a vender *',
+                      hintText: 'Ej. 2',
+                      suffixText: _productoSeleccionado?.unidad ?? 'unidad',
+                      prefixIcon: const Icon(Icons.numbers),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Ingresa la cantidad.';
+                      }
+                      final cant = int.tryParse(value.trim());
+                      if (cant == null || cant <= 0) {
+                        return 'La cantidad debe ser mayor a 0.';
+                      }
+                      final stockDisp = _productoSeleccionado?.stock ?? 0;
+                      if (cant > stockDisp) {
+                        return 'Stock insuficiente (máximo $stockDisp).';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _clienteCtrl,
+                    textInputAction: TextInputAction.done,
+                    decoration: const InputDecoration(
+                      labelText: 'Cliente (opcional)',
+                      hintText: 'Ej. Aprendiz / Instructor / Público',
+                      prefixIcon: Icon(Icons.person_outline),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Card(
+                    color: Theme.of(context).colorScheme.primaryContainer
+                        .withValues(alpha: 0.45),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Total a cobrar',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            AppFormatters.formatearMoneda(_totalCalculado),
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    onPressed: _guardando ? null : _registrarVenta,
+                    icon: _guardando
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.check_circle_outline),
+                    label: Text(
+                      _guardando ? 'Registrando...' : 'Confirmar venta',
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }

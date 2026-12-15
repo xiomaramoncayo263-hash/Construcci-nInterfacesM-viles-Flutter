@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../models/producto.dart';
 import '../providers/producto_provider.dart';
 import '../providers/venta_provider.dart';
@@ -60,13 +61,12 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
 
     _categoriaSeleccionada =
         (prod != null && _categorias.contains(prod.categoria))
-            ? prod.categoria
-            : _categorias.first;
+        ? prod.categoria
+        : _categorias.first;
 
-    _unidadSeleccionada =
-        (prod != null && _unidades.contains(prod.unidad))
-            ? prod.unidad
-            : _unidades.first;
+    _unidadSeleccionada = (prod != null && _unidades.contains(prod.unidad))
+        ? prod.unidad
+        : _unidades.first;
   }
 
   @override
@@ -174,10 +174,8 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
               ),
               items: _categorias
                   .map(
-                    (cat) => DropdownMenuItem<String>(
-                      value: cat,
-                      child: Text(cat),
-                    ),
+                    (cat) =>
+                        DropdownMenuItem<String>(value: cat, child: Text(cat)),
                   )
                   .toList(),
               onChanged: (value) {
@@ -222,9 +220,7 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   child: TextFormField(
                     controller: _stockCtrl,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Stock inicial *',
@@ -253,10 +249,8 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
               ),
               items: _unidades
                   .map(
-                    (uni) => DropdownMenuItem<String>(
-                      value: uni,
-                      child: Text(uni),
-                    ),
+                    (uni) =>
+                        DropdownMenuItem<String>(value: uni, child: Text(uni)),
                   )
                   .toList(),
               onChanged: (value) {

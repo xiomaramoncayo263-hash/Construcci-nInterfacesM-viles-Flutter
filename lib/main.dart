@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'providers/producto_provider.dart';
 import 'providers/venta_provider.dart';
 import 'screens/inicio_page.dart';
@@ -20,9 +21,7 @@ class VentasUnidadApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => ProductoProvider()..cargarProductos(),
         ),
-        ChangeNotifierProvider(
-          create: (_) => VentaProvider()..cargarDatos(),
-        ),
+        ChangeNotifierProvider(create: (_) => VentaProvider()..cargarDatos()),
       ],
       child: MaterialApp(
         title: 'Ventas Unidad Productiva - Lácteos',

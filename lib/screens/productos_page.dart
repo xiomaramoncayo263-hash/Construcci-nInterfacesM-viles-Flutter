@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/producto.dart';
 import '../providers/producto_provider.dart';
 import '../providers/venta_provider.dart';
@@ -25,9 +26,7 @@ class _ProductosPageState extends State<ProductosPage> {
 
   Future<void> _abrirFormulario({Producto? producto}) async {
     final resultado = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ProductoFormPage(producto: producto),
-      ),
+      MaterialPageRoute(builder: (_) => ProductoFormPage(producto: producto)),
     );
 
     if (resultado == true && mounted) {
@@ -71,7 +70,9 @@ class _ProductosPageState extends State<ProductosPage> {
       await ventaProvider.cargarDatos();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('"${producto.nombre}" eliminado del inventario.')),
+        SnackBar(
+          content: Text('"${producto.nombre}" eliminado del inventario.'),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -137,144 +138,138 @@ class _ProductosPageState extends State<ProductosPage> {
             child: productoProvider.cargando
                 ? const Center(child: CircularProgressIndicator())
                 : productos.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.inventory_2_outlined,
-                                size: 52,
-                                color: Colors.grey[500],
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _busquedaCtrl.text.trim().isEmpty
-                                    ? 'No hay productos registrados todavía.'
-                                    : 'No se encontraron productos con ese filtro.',
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.bodyLarge,
-                              ),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.inventory_2_outlined,
+                            size: 52,
+                            color: Colors.grey[500],
                           ),
-                        ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: () => productoProvider.cargarProductos(),
-                        child: ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
-                          itemCount: productos.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, index) {
-                            final prod = productos[index];
-                            return Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
+                          const SizedBox(height: 12),
+                          Text(
+                            _busquedaCtrl.text.trim().isEmpty
+                                ? 'No hay productos registrados todavía.'
+                                : 'No se encontraron productos con ese filtro.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: () => productoProvider.cargarProductos(),
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+                      itemCount: productos.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final prod = productos[index];
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                prod.nombre,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleMedium
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                prod.categoria,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      color: Colors.grey[700],
-                                                    ),
-                                              ),
-                                            ],
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            prod.nombre,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        EtiquetaStock(
-                                          stock: prod.stock,
-                                          unidad: prod.unidad,
-                                        ),
-                                      ],
-                                    ),
-                                    if (prod.descripcion != null &&
-                                        prod.descripcion!.trim().isNotEmpty) ...[
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        prod.descripcion!,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium,
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            prod.categoria,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color: Colors.grey[700],
+                                                ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                    const SizedBox(height: 10),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          AppFormatters.formatearMoneda(
-                                            prod.precio,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    EtiquetaStock(
+                                      stock: prod.stock,
+                                      unidad: prod.unidad,
+                                    ),
+                                  ],
+                                ),
+                                if (prod.descripcion != null &&
+                                    prod.descripcion!.trim().isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    prod.descripcion!,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
+                                  ),
+                                ],
+                                const SizedBox(height: 10),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      AppFormatters.formatearMoneda(
+                                        prod.precio,
+                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary,
                                           ),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .primary,
-                                              ),
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          tooltip: 'Editar producto',
+                                          icon: const Icon(Icons.edit_outlined),
+                                          onPressed: () =>
+                                              _abrirFormulario(producto: prod),
                                         ),
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            IconButton(
-                                              tooltip: 'Editar producto',
-                                              icon: const Icon(
-                                                Icons.edit_outlined,
-                                              ),
-                                              onPressed: () => _abrirFormulario(
-                                                producto: prod,
-                                              ),
-                                            ),
-                                            IconButton(
-                                              tooltip: 'Eliminar producto',
-                                              icon: Icon(
-                                                Icons.delete_outline,
-                                                color: Colors.red.shade700,
-                                              ),
-                                              onPressed: () =>
-                                                  _confirmarYEliminar(prod),
-                                            ),
-                                          ],
+                                        IconButton(
+                                          tooltip: 'Eliminar producto',
+                                          icon: Icon(
+                                            Icons.delete_outline,
+                                            color: Colors.red.shade700,
+                                          ),
+                                          onPressed: () =>
+                                              _confirmarYEliminar(prod),
                                         ),
                                       ],
                                     ),
                                   ],
                                 ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
           ),
         ],
       ),

@@ -4,11 +4,7 @@ class EtiquetaStock extends StatelessWidget {
   final int stock;
   final String unidad;
 
-  const EtiquetaStock({
-    super.key,
-    required this.stock,
-    required this.unidad,
-  });
+  const EtiquetaStock({super.key, required this.stock, required this.unidad});
 
   @override
   Widget build(BuildContext context) {
